@@ -2,8 +2,67 @@
 @tailwind components;
 @tailwind utilities;
 
-body{
-  font-size: 16px;
-  background-color: #EBEBEB;
-  padding: 20px;
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-paper text-ink font-sans antialiased; }
+  h1, h2, h3, h4 { @apply font-display text-ink; letter-spacing: -0.01em; }
+  ::selection { background: #E2B48B; color: #2B1D18; }
+  :focus-visible { outline: 2px solid #853F2F; outline-offset: 2px; border-radius: 4px; }
+}
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.18em] text-rust; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200 active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-rust text-paper hover:bg-rust-dark hover:shadow-lift; }
+  .btn-secondary { @apply btn bg-powder-light text-ink hover:bg-powder; }
+  .btn-ghost { @apply btn text-ink-soft hover:bg-powder-50 hover:text-rust; }
+  .btn-outline { @apply btn border border-rust/40 text-rust hover:bg-rust hover:text-paper; }
+  .btn-danger { @apply btn bg-red-700 text-white hover:bg-red-800; }
+  .card { @apply rounded-xl2 bg-white shadow-card; }
+  .input { @apply w-full rounded-xl border border-powder-dark/40 bg-white px-4 py-2.5 text-sm text-ink placeholder:text-ink-soft/60 transition focus:border-rust focus:outline-none focus:ring-2 focus:ring-rust/20; }
+  .input-error { @apply border-red-600 focus:border-red-600 focus:ring-red-600/20; }
+  .label { @apply mb-1.5 block text-sm font-medium text-ink; }
+  .chip { @apply inline-flex items-center rounded-full bg-powder-50 px-3 py-1 text-xs font-medium text-ink-soft; }
+  .th { @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-ink-soft; }
+  .td { @apply px-4 py-3 text-sm; }
+}
+
+/* --- scroll reveal ---------------------------------------------------- */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+/* --- skeleton shimmer -------------------------------------------------- */
+.skeleton { position: relative; overflow: hidden; background: #dfe7ec; border-radius: .75rem; }
+.skeleton::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent); animation: shimmer 1.4s infinite; }
+
+/* --- article typography ------------------------------------------------ */
+.prose-article { font-size: 1.125rem; line-height: 1.85; color: #3a2a24; }
+.prose-article > * + * { margin-top: 1.25em; }
+.prose-article h2 { font-size: 1.75rem; line-height: 1.25; margin-top: 2em; font-weight: 600; }
+.prose-article h3 { font-size: 1.35rem; margin-top: 1.7em; font-weight: 600; }
+.prose-article p:first-of-type::first-letter { font-family: Fraunces, serif; float: left; font-size: 3.6em; line-height: .9; padding: .08em .1em 0 0; color: #853F2F; font-weight: 700; }
+.prose-article.no-dropcap p:first-of-type::first-letter { all: unset; }
+.prose-article a { color: #853F2F; text-decoration: underline; text-underline-offset: 3px; }
+.prose-article blockquote { border-left: 4px solid #E2B48B; background: #fff; padding: 1rem 1.5rem; border-radius: 0 1rem 1rem 0; font-family: Fraunces, serif; font-size: 1.3rem; font-style: italic; color: #853F2F; }
+.prose-article ul { list-style: disc; padding-left: 1.5rem; }
+.prose-article ol { list-style: decimal; padding-left: 1.5rem; }
+.prose-article li + li { margin-top: .4em; }
+.prose-article img { border-radius: 1rem; margin-inline: auto; max-width: 100%; height: auto; }
+.prose-article pre { background: #2B1D18; color: #F1D9C0; padding: 1rem 1.25rem; border-radius: 1rem; overflow-x: auto; font-size: .9rem; }
+.prose-article code { font-size: .92em; }
+.prose-article hr { border-color: #C9DCE5; }
+
+/* --- rich text editor -------------------------------------------------- */
+.editor-surface { min-height: 340px; }
+.editor-surface:empty::before { content: attr(data-placeholder); color: rgba(92,74,67,.55); pointer-events: none; }
+.editor-surface:focus { outline: none; }
+
+/* --- page transition --------------------------------------------------- */
+.page-enter { animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+
+/* --- reduced motion ---------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1; transform: none; }
 }

@@ -1,70 +1,56 @@
-# Getting Started with Create React App
+# Ink & Ember – Blog Platform (Frontend)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A premium, editorial-style blog platform in a **Rust & Powder Blue** palette. React single-page app that talks to the REST API in `blog-project-starter-backend`.
 
-## Available Scripts
+| Token | Hex |
+|---|---|
+| Rust | `#853F2F` |
+| Powder Blue | `#9CBBCB` |
+| Soft White | `#EFF3F5` |
+| Warm Sand | `#E2B48B` |
 
-In the project directory, you can run:
+## Features
+**Public site** – animated homepage (featured stories, topics, latest, most read), searchable/filterable archive with pagination, article reader (reading-progress bar, author card, tags, related stories, comments), author pages, About, working Contact form.
+**Accounts** – registration, login/logout, protected routes, client + server validation, token expiry handling.
+**Author dashboard** – own articles with draft/published tabs, publish/unpublish, delete (with confirmation), rich-text editor (headings, bold/italic/underline, quotes, lists, links, inline images), cover upload, tags, category, live preview, bookmarks, profile + avatar + password change.
+**Admin dashboard** – statistics and charts, user management (role, enable/disable, delete), article moderation (feature, unpublish, delete), category CRUD, comment moderation, contact inbox.
+**Experience** – skeleton loaders, empty/error/success states, toasts, scroll-reveal, hover/press micro-interactions, page transitions, animated menus and modals, generated typographic covers for articles without images, responsive from mobile to desktop, keyboard focus styles, skip link, `prefers-reduced-motion` respected.
 
-### `npm start`
+## Tech stack
+React 18 · React Router 6 · Tailwind CSS 3 · Axios · Create React App (code-split dashboards via `React.lazy`) · Jest + React Testing Library.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Architecture
+```
+src/
+  lib/api.js            axios instance, token storage, helpers (asset URLs, error mapping, uploads)
+  lib/hooks.js          useAsync, useDebounced, useDocumentTitle
+  context/              AuthContext (session), ToastContext
+  components/ui         shared UI kit (cards, covers, modals, pagination, states…)
+  components/layout     Navbar, Footer, route guards, SideNav
+  components/RichTextEditor.jsx
+  pages/                Home, Articles, ArticlePage, Author, Static (About/Contact/404), AuthPages
+  pages/dashboard/      MyArticles, Editor, Bookmarks, Profile
+  pages/admin/          Overview, Manage (users, articles, categories, comments, messages)
+```
+Authentication uses a JWT returned by the API and stored in `localStorage`; it is attached to every request by an axios interceptor, and an `auth:expired` event logs the user out on a 401. Article HTML is sanitised on the server before storage.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Getting started
+```bash
+npm install
+cp .env.example .env     # REACT_APP_API_URL=http://localhost:5000
+npm start                # http://localhost:3000   (start the backend first)
+```
+Environment variables are baked in at build time: `REACT_APP_API_URL` = base URL of the API (no `/api` suffix).
 
-### `npm test`
+## Scripts
+| Command | Purpose |
+|---|---|
+| `npm start` | development server |
+| `npm run build` | production build in `build/` (CI-clean: no lint warnings) |
+| `npm test` | component/integration tests (API layer mocked) |
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Deployment (Netlify)
+`netlify.toml` and `public/_redirects` are included (SPA fallback). Connect the repository on Netlify, set `REACT_APP_API_URL` to the deployed API URL, deploy. Then add the Netlify URL to the backend's `CLIENT_ORIGIN`.
 
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## Creating the first admin
+Run the backend seed (`npm run seed` with `ADMIN_EMAIL` / `ADMIN_PASSWORD` set). Admins see an **Admin dashboard** link in the user menu.
