@@ -87,3 +87,25 @@ test('unknown routes show the 404 page', async () => {
   go('/definitely-not-here');
   expect(await screen.findByText(/wandered off/i)).toBeInTheDocument();
 });
+
+test('route changes do not crash when window.scrollTo returns a Promise (modern Chrome)', async () => {
+  const orig = window.scrollTo;
+  window.scrollTo = jest.fn(() => Promise.resolve());
+  const errors = [];
+  const onErr = (e) => { errors.push(e.message); e.preventDefault(); };
+  window.addEventListener('error', onErr);
+  const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
+  try {
+    const { unmount } = go('/');
+    await screen.findAllByText('Hello Editorial World');
+    await user.click(screen.getAllByRole('link', { name: /^about$/i })[0]);
+    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
+    unmount();
+    expect(errors).toEqual([]);
+    expect(spy.mock.calls.flat().join(' ')).not.toMatch(/must not return anything|is not a function/);
+  } finally {
+    spy.mockRestore();
+    window.removeEventListener('error', onErr);
+    window.scrollTo = orig;
+  }
+});

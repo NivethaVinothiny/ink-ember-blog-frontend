@@ -54,7 +54,7 @@ export function Navbar() {
   const { user, loading } = useAuth();
   const [mobile, setMobile] = useState(false);
   const { pathname } = useLocation();
-  useEffect(() => setMobile(false), [pathname]);
+  useEffect(() => { setMobile(false); }, [pathname]);
   return (
     <header className="sticky top-0 z-40 border-b border-powder/40 bg-paper/95 backdrop-blur-sm">
       <div className="container-x flex h-16 items-center justify-between gap-4">
@@ -113,7 +113,11 @@ export function Footer() {
 
 export default function Layout() {
   const { pathname } = useLocation();
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  useEffect(() => {
+    // Braces on purpose: modern Chrome's scrollTo() returns a Promise, and an effect
+    // that returns anything but a function makes React crash with "n is not a function".
+    window.scrollTo(0, 0);
+  }, [pathname]);
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-rust focus:px-4 focus:py-2 focus:text-paper">Skip to content</a>

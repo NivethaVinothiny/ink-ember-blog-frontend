@@ -15,7 +15,7 @@ export default function Articles() {
 
   const [q, setQ] = useState(urlQ);
   const dq = useDebounced(q, 400);
-  useEffect(() => setQ(urlQ), [urlQ]);
+  useEffect(() => { setQ(urlQ); }, [urlQ]);
 
   const update = (patch) => {
     const next = new URLSearchParams(params);
