@@ -125,7 +125,7 @@ export default function ArticlePage() {
         </div>
       </header>
 
-      <div className="container-x max-w-5xl"><Cover article={article} zoom={false} className="aspect-[16/8] rounded-xl2 shadow-card" /></div>
+      <div className="container-x max-w-5xl"><Cover article={article} zoom={false} priority alt={article.title} sizes="(min-width: 1024px) 64rem, 100vw" className="aspect-[16/8] rounded-xl2 shadow-card" /></div>
 
       <div className="container-x max-w-3xl pt-10">
         <div className="mb-8 flex flex-wrap items-center gap-2 border-y border-powder/50 py-3">

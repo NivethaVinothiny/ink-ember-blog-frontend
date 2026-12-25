@@ -2,12 +2,12 @@ import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useAsync, useDocumentTitle } from '../lib/hooks';
 import { useAuth } from '../context/AuthContext';
-import { ArticleCard, CardSkeleton, EmptyState, ErrorState, Icon, Reveal, Skeleton } from '../components/ui';
+import { ArticleCard, CardSkeleton, Cover, EmptyState, ErrorState, Icon, Reveal, Skeleton } from '../components/ui';
 
 const load = async () => {
   const [featured, latest, popular, cats] = await Promise.all([
     api.get('/articles/featured', { params: { limit: 3 } }),
-    api.get('/articles', { params: { limit: 6 } }),
+    api.get('/articles', { params: { limit: 7 } }),
     api.get('/articles', { params: { limit: 5, sort: 'popular' } }),
     api.get('/categories'),
   ]);
@@ -80,7 +80,10 @@ export default function Home() {
               <div className="mb-6 flex items-end justify-between"><h2 id="latest-h" className="text-3xl font-semibold">Latest stories</h2><Link to="/articles" className="text-sm font-semibold text-rust hover:underline">View all</Link></div>
               {loading ? <div className="grid gap-6 sm:grid-cols-2">{[...Array(4)].map((_, i) => <CardSkeleton key={i} />)}</div>
                 : data.latest.length === 0 ? <EmptyState title="No stories yet" text="Be the first to publish something." />
-                : <div className="grid gap-6 sm:grid-cols-2">{data.latest.map((a, i) => <Reveal key={a._id} delay={(i % 2) * 100}><ArticleCard a={a} /></Reveal>)}</div>}
+                : (<div className="space-y-6">
+                    <Reveal><ArticleCard a={data.latest[0]} variant="wide" /></Reveal>
+                    <div className="grid gap-6 sm:grid-cols-2">{data.latest.slice(1).map((a, i) => <Reveal key={a._id} delay={(i % 2) * 100}><ArticleCard a={a} /></Reveal>)}</div>
+                  </div>)}
             </div>
             <aside>
               <h2 className="mb-6 text-3xl font-semibold">Most read</h2>
@@ -89,7 +92,8 @@ export default function Home() {
                   <li key={a._id}>
                     <Link to={`/articles/${a.slug}`} className="group flex items-start gap-4 rounded-xl p-3 transition hover:bg-powder-50">
                       <span className="font-display text-3xl font-bold leading-none text-sand-dark">{i + 1}</span>
-                      <span><span className="block font-semibold leading-snug transition group-hover:text-rust">{a.title}</span><span className="mt-1 block text-xs text-ink-soft">{a.author?.name} · {a.views} views</span></span>
+                      <Cover article={a} sizes="80px" className="h-14 w-16 shrink-0 rounded-lg" />
+                      <span className="min-w-0"><span className="block font-semibold leading-snug transition group-hover:text-rust">{a.title}</span><span className="mt-1 block text-xs text-ink-soft">{a.author?.name} · {a.views} views</span></span>
                     </Link>
                   </li>
                 ))}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { assetUrl } from '../../lib/api';
+import { sizedUrl, srcSetFor } from '../../lib/images';
 
 /* ---------- Reveal on scroll ---------- */
 export function Reveal({ children, className = '', delay = 0, as: Tag = 'div' }) {
@@ -109,13 +110,23 @@ const SCHEMES = [
   { bg: '#2B1D18', fg: '#E2B48B', accent: '#9CBBCB' },
 ];
 const hash = (s) => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-export function Cover({ article, className = '', zoom = true }) {
+export function Cover({ article, className = '', zoom = true, priority = false, sizes = '(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 100vw', alt = '' }) {
   const [broken, setBroken] = useState(false);
   const src = assetUrl(article.coverImage);
   if (src && !broken) {
     return (
       <div className={`overflow-hidden bg-powder-light ${className}`}>
-        <img src={src} alt="" loading="lazy" onError={() => setBroken(true)} className={`h-full w-full object-cover ${zoom ? 'transition duration-700 ease-out group-hover:scale-105' : ''}`} />
+        <img
+          src={sizedUrl(src, 800)}
+          srcSet={srcSetFor(src)}
+          sizes={srcSetFor(src) ? sizes : undefined}
+          alt={alt}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+          fetchpriority={priority ? 'high' : undefined}
+          onError={() => setBroken(true)}
+          className={`h-full w-full object-cover ${zoom ? 'transition duration-700 ease-out group-hover:scale-105' : ''}`}
+        />
       </div>
     );
   }
@@ -149,10 +160,23 @@ export function ArticleCard({ a, variant = 'default' }) {
       </Link>
     );
   }
+  if (variant === 'wide') {
+    return (
+      <Link to={`/articles/${a.slug}`} className="group card grid overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-lift md:grid-cols-5">
+        <Cover article={a} sizes="(min-width: 768px) 30vw, 100vw" className="aspect-[16/10] md:col-span-2 md:aspect-auto md:min-h-[15rem]" />
+        <div className="flex flex-col justify-center p-6 md:col-span-3 md:p-8">
+          <div className="flex items-center gap-2 text-xs"><span className="eyebrow">{a.category?.name}</span><span className="text-ink-soft/50">•</span><span className="text-ink-soft">{a.readingTime} min read</span></div>
+          <h3 className="mt-2 text-2xl font-semibold leading-snug transition group-hover:text-rust sm:text-3xl">{a.title}</h3>
+          <p className="mt-3 line-clamp-3 text-ink-soft">{a.excerpt}</p>
+          <p className="mt-5 flex items-center gap-2 text-xs text-ink-soft"><Avatar user={a.author} size={24} />{a.author?.name} · {date}</p>
+        </div>
+      </Link>
+    );
+  }
   const hero = variant === 'hero';
   return (
     <Link to={`/articles/${a.slug}`} className={`group card block overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-lift ${hero ? 'h-full' : ''}`}>
-      <Cover article={a} className={hero ? 'aspect-[16/10] sm:aspect-[16/9]' : 'aspect-[16/10]'} />
+      <Cover article={a} priority={hero} sizes={hero ? '(min-width: 1024px) 60vw, 100vw' : undefined} className={hero ? 'aspect-[16/10] sm:aspect-[16/9]' : 'aspect-[16/10]'} />
       <div className={hero ? 'p-6 sm:p-8' : 'p-5'}>
         <div className="flex items-center gap-2 text-xs">
           <span className="eyebrow">{a.category?.name}</span>
