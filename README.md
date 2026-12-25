@@ -49,8 +49,23 @@ Environment variables are baked in at build time: `REACT_APP_API_URL` = base URL
 | `npm run build` | production build in `build/` (CI-clean: no lint warnings) |
 | `npm test` | component/integration tests (API layer mocked) |
 
-## Deployment (Netlify)
-`netlify.toml` and `public/_redirects` are included (SPA fallback). Connect the repository on Netlify, set `REACT_APP_API_URL` to the deployed API URL, deploy. Then add the Netlify URL to the backend's `CLIENT_ORIGIN`.
+## Live deployment
+| | URL |
+|---|---|
+| Frontend | https://ink-ember-web.onrender.com |
+| API | https://ink-ember-api.onrender.com |
+| Backend repository | https://github.com/NivethaVinothiny/ink-ember-blog-backend |
+
+## Deployment
+The site is a static build hosted on **Render Static Sites**:
+- Build command: `npm ci && npm run build && cp build/index.html build/404.html` (the copied `404.html` makes deep links such as `/articles/my-post` load the app).
+- Publish directory: `build`; environment variable `REACT_APP_API_URL=https://<your-api>`.
+- `render.yaml` is included as a Blueprint that uses a proper `/* → /index.html` rewrite (HTTP 200) instead of the 404 fallback. `netlify.toml` and `public/_redirects` are included for Netlify hosting.
+
+After deploying, add the frontend URL to the backend's `CLIENT_ORIGIN` so CORS allows it.
+
+## Testing
+`npm test` runs 8 component/integration tests with the API layer mocked. `npm run build` is verified warning-free with `CI=true`. The deployed site and API are verified end to end by the backend repo's `scripts/live-smoke.js`.
 
 ## Creating the first admin
-Run the backend seed (`npm run seed` with `ADMIN_EMAIL` / `ADMIN_PASSWORD` set). Admins see an **Admin dashboard** link in the user menu.
+Set `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `SEED_ON_START=1` on the API (see the backend README). Admins see an **Admin dashboard** link in the user menu.
